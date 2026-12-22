@@ -1,4 +1,5 @@
 import type { ResolvedSky, SkyPhase, ThemeMode } from './types';
+import { resolveSheffieldSky } from './sheffield';
 
 export function todayISO(date = new Date()): string {
   const y = date.getFullYear();
@@ -25,7 +26,7 @@ export function daysBetweenISO(fromISO: string, toISO: string): number {
 export function formatPrettyDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  return dt.toLocaleDateString('en-US', {
+  return dt.toLocaleDateString('en-GB', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -35,7 +36,7 @@ export function formatPrettyDate(iso: string): string {
 export function formatShortDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  return dt.toLocaleDateString('en-US', {
+  return dt.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
   });
@@ -43,12 +44,7 @@ export function formatShortDate(iso: string): string {
 
 export function resolveSkyPhase(pref: SkyPhase, date = new Date()): ResolvedSky {
   if (pref !== 'auto') return pref;
-  const h = date.getHours();
-  if (h >= 5 && h < 8) return 'dawn';
-  if (h >= 8 && h < 12) return 'morning';
-  if (h >= 12 && h < 17) return 'afternoon';
-  if (h >= 17 && h < 20) return 'sunset';
-  return 'night';
+  return resolveSheffieldSky(date);
 }
 
 export function resolveTheme(mode: ThemeMode, sky: ResolvedSky): 'light' | 'dark' {
@@ -69,7 +65,7 @@ export function greetingForSky(sky: ResolvedSky, name: string): string {
     case 'sunset':
       return `Good evening, ${safeName}`;
     case 'night':
-      return `Cozy night, ${safeName}`;
+      return `Cosy night, ${safeName}`;
   }
 }
 

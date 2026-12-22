@@ -13,6 +13,15 @@ import {
 import { createInitialState } from '@/data/defaults';
 import { getBirthdayInfo } from '@/data/birthday';
 import { getMatchInfo } from '@/data/special-dates';
+import {
+  DEFAULT_LOCATION,
+  fetchCityWeather,
+  fetchVisitorLocation,
+  getCityIndiaTimeWhisper,
+  resolveLocalSky,
+  type CityWeather,
+  type VisitorLocation,
+} from '@/lib/sheffield';
 import { parseQuickCapture } from '@/lib/nlp';
 import {
   loadFromLocalStorage,
@@ -29,7 +38,6 @@ import {
 } from '@/lib/sync';
 import {
   daysBetweenISO,
-  resolveSkyPhase,
   resolveTheme,
   todayISO,
 } from '@/lib/timeOfDay';
@@ -78,6 +86,8 @@ export const PlannerApp: React.FC = () => {
   const [settingsTab, setSettingsTab] = useState<'general' | 'notes' | 'sync'>('general');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [clockTick, setClockTick] = useState(() => new Date());
+  const [location, setLocation] = useState<VisitorLocation>(DEFAULT_LOCATION);
+  const [weather, setWeather] = useState<CityWeather | null>(null);
   const [petalBurstKey, setPetalBurstKey] = useState<number>(0);
   const [showPetals, setShowPetals] = useState(false);
   const [syncInfo, setSyncInfo] = useState<SyncInfo>({
@@ -138,8 +148,37 @@ export const PlannerApp: React.FC = () => {
     };
   }, []);
 
-  const sky = useMemo(() => resolveSkyPhase('auto', clockTick), [clockTick]);
+  // Detect approximate city from Cloudflare edge (/api/location), default to Sheffield, UK,
+  // then lazily load live weather for that exact city every 30 min.
+  useEffect(() => {
+    let active = true;
+    let currentLoc = DEFAULT_LOCATION;
+    const refreshEnv = async () => {
+      const loc = await fetchVisitorLocation();
+      if (!active) return;
+      currentLoc = loc;
+      setLocation(loc);
+      const w = await fetchCityWeather(loc);
+      if (active && w) setWeather(w);
+    };
+    void refreshEnv();
+    const timer = window.setInterval(() => {
+      void fetchCityWeather(currentLoc).then((w) => {
+        if (active && w) setWeather(w);
+      });
+    }, 30 * 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const sky = useMemo(() => resolveLocalSky(clockTick, location), [clockTick, location]);
   const theme = useMemo(() => resolveTheme('auto', sky), [sky]);
+  const timeWhisper = useMemo(
+    () => getCityIndiaTimeWhisper(clockTick, location),
+    [clockTick, location]
+  );
   const birthdayInfo = useMemo(() => getBirthdayInfo(clockTick, false), [clockTick]);
   const matchInfo = useMemo(() => getMatchInfo(clockTick, false), [clockTick]);
 
@@ -607,9 +646,12 @@ export const PlannerApp: React.FC = () => {
       <main className="main-area">
         <div className="top-bar">
           <div className="top-bar-left">
-            <span className="pill-btn" style={{ cursor: 'default' }} aria-label={`Current time of day mood: ${SKY_LABELS[sky] || sky}`}>
+            <span className="pill-btn" style={{ cursor: 'default' }} aria-label={`Current sky mood in ${location.city}: ${SKY_LABELS[sky] || sky}`}>
               <Sunrise size={14} />
               <span>{SKY_LABELS[sky] || sky}</span>
+            </span>
+            <span className="pill-btn time-whisper-pill" style={{ cursor: 'default', opacity: 0.88 }} title={`${location.city} and India (IST) right now`}>
+              <span>{timeWhisper}</span>
             </span>
           </div>
           <div className="top-bar-right">
@@ -655,6 +697,7 @@ export const PlannerApp: React.FC = () => {
           daysLeftLabel={daysLeftLabel}
           birthdayInfo={birthdayInfo}
           matchInfo={matchInfo}
+          weather={weather}
           onEditNote={() => {
             setSettingsTab('notes');
             setSettingsOpen(true);

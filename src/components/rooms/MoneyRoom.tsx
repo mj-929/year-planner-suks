@@ -68,7 +68,7 @@ export const MoneyRoom: React.FC<MoneyRoomProps> = ({ state, updateSection, toas
       <div className="card col-6">
         <div className="card-head">
           <div>
-            <h2 className="card-title">Every {currency === '₹' ? 'rupee' : currency === '$' ? 'dollar' : 'coin'}</h2>
+            <h2 className="card-title">Every {currency === '£' ? 'pound' : currency === '₹' ? 'rupee' : currency === '$' ? 'dollar' : 'coin'}</h2>
             <p className="card-sub">
               {currency}{total.toLocaleString()} of {currency}{budget.toLocaleString()} · hover a slice
             </p>
@@ -85,10 +85,10 @@ export const MoneyRoom: React.FC<MoneyRoomProps> = ({ state, updateSection, toas
               }))
             }
           >
+            <option value="£">£</option>
             <option value="₹">₹</option>
             <option value="$">$</option>
             <option value="€">€</option>
-            <option value="£">£</option>
           </select>
         </div>
 

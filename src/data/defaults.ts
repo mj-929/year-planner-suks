@@ -68,8 +68,8 @@ export function createInitialState(now = new Date()): PlannerState {
       year: 2027,
       themeMode: 'auto',
       skyPreview: 'auto',
-      currency: '₹',
-      monthlyBudget: 40000,
+      currency: '£',
+      monthlyBudget: 1500,
       waterGoal: 8,
       stepGoal: 8000,
       sleepGoal: 8,
@@ -453,11 +453,11 @@ export function createInitialState(now = new Date()): PlannerState {
       },
     },
     money: [
-      { id: 'ex-1', title: 'Specialty coffee beans', amount: 1400, category: 'Coffee & Treats', date: today, isSample: true },
-      { id: 'ex-2', title: 'Fresh groceries', amount: 4200, category: 'Food', date: y1, isSample: true },
-      { id: 'ex-3', title: 'Dinner date', amount: 2800, category: 'Fun & Dates', date: y2, isSample: true },
-      { id: 'ex-4', title: 'Cozy scented candle', amount: 1200, category: 'Home', date: y3, isSample: true },
-      { id: 'ex-5', title: 'Skincare refill', amount: 1950, category: 'Care', date: y4, isSample: true },
+      { id: 'ex-1', title: 'Specialty coffee beans', amount: 14, category: 'Coffee & Treats', date: today, isSample: true },
+      { id: 'ex-2', title: 'Weekly groceries', amount: 48, category: 'Food', date: y1, isSample: true },
+      { id: 'ex-3', title: 'Dinner out', amount: 38, category: 'Fun & Dates', date: y2, isSample: true },
+      { id: 'ex-4', title: 'Cosy scented candle', amount: 16, category: 'Home', date: y3, isSample: true },
+      { id: 'ex-5', title: 'Skincare refill', amount: 22, category: 'Care', date: y4, isSample: true },
     ],
     journal: {
       [today]: {

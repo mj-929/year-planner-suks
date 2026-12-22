@@ -1181,6 +1181,50 @@ img {
   }
 }
 
+/* Gentle Sheffield rain & snow overlays inside the sky hero */
+@keyframes rainDrop {
+  0% {
+    transform: translate3d(0, -18px, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(-18px, 340px, 0);
+    opacity: 0;
+  }
+}
+
+.sky-rain-line {
+  animation-name: rainDrop;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowFloat {
+  0% {
+    transform: translate3d(0, -12px, 0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(16px, 340px, 0);
+    opacity: 0;
+  }
+}
+
+.sky-snow-dot {
+  animation-name: snowFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
 /* Birthday petal shower (respects prefers-reduced-motion) */
 .petal-overlay {
   position: fixed;
@@ -1366,6 +1410,9 @@ img {
     grid-template-columns: repeat(19, minmax(0, 1fr));
   }
   .capture-preview {
+    display: none;
+  }
+  .time-whisper-pill {
     display: none;
   }
 }

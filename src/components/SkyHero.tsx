@@ -10,6 +10,7 @@ import {
 import { getDailyMorningNote } from '@/data/morning-notes';
 import { DEFAULT_BIRTHDAY_COASTER_NOTE, type BirthdayInfo } from '@/data/birthday';
 import { DEFAULT_ANNIVERSARY_COASTER_NOTE, type MatchInfo } from '@/data/special-dates';
+import type { SheffieldWeather } from '@/lib/sheffield';
 import type { CupSceneController } from '@/three/coffeeCup';
 
 interface SkyHeroProps {
@@ -23,6 +24,7 @@ interface SkyHeroProps {
   daysLeftLabel: string;
   birthdayInfo: BirthdayInfo;
   matchInfo: MatchInfo;
+  weather: SheffieldWeather | null;
   onEditNote: () => void;
 }
 
@@ -61,6 +63,7 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
   daysLeftLabel,
   birthdayInfo,
   matchInfo,
+  weather,
   onEditNote,
 }) => {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -288,6 +291,57 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
           fill={HILL_FRONT[sky]}
         />
 
+        {/* Subtle Sheffield rain streaks, snowflakes, or mist */}
+        {weather?.isRainy && (
+          <g stroke={isDarkSky ? '#d9e7f5' : '#5e7f9c'} strokeWidth="1.3" strokeLinecap="round" opacity="0.52" aria-hidden="true">
+            {Array.from({ length: 24 }, (_, idx) => {
+              const rx = 60 + idx * 48;
+              return (
+                <line
+                  key={rx}
+                  className="sky-rain-line"
+                  x1={rx}
+                  y1={0}
+                  x2={rx - 4}
+                  y2={18}
+                  style={{
+                    animationDuration: `${1.3 + (idx % 4) * 0.25}s`,
+                    animationDelay: `${(idx % 7) * 0.22}s`,
+                  }}
+                />
+              );
+            })}
+          </g>
+        )}
+        {weather?.isSnowy && (
+          <g fill="#fffdf9" opacity="0.72" aria-hidden="true">
+            {Array.from({ length: 20 }, (_, idx) => {
+              const sx = 50 + idx * 58;
+              return (
+                <circle
+                  key={sx}
+                  className="sky-snow-dot"
+                  cx={sx}
+                  cy={0}
+                  r={idx % 3 === 0 ? 3 : 2}
+                  style={{
+                    animationDuration: `${4.5 + (idx % 5) * 0.9}s`,
+                    animationDelay: `${(idx % 6) * 0.45}s`,
+                  }}
+                />
+              );
+            })}
+          </g>
+        )}
+        {weather?.isFoggy && (
+          <rect
+            width="1200"
+            height="340"
+            fill={isDarkSky ? 'rgba(180,170,195,0.14)' : 'rgba(255,252,248,0.34)'}
+            aria-hidden="true"
+          />
+        )}
+
         {/* Delicate wildflowers */}
         <g>
           <circle cx="180" cy="276" r="4" fill="#f7b2bf" />
@@ -303,7 +357,7 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
       {/* Left copy & morning note coaster */}
       <div className="hero-copy">
         <div>
-          <div className="hero-date">
+          <div className="hero-date" style={{ flexWrap: 'wrap' }}>
             <Sparkles size={14} />
             <span>{formatPrettyDate(todayISO(today))}</span>
             <span>·</span>
@@ -314,6 +368,12 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
                   ? `Happy ${matchInfo.ordinalYears} · Nov 22`
                   : daysLeftLabel}
             </span>
+            {weather && (
+              <>
+                <span>·</span>
+                <span>{weather.city} · {weather.tempC}°C · {weather.label}</span>
+              </>
+            )}
           </div>
           <h1 className="hero-greeting">
             {isBday

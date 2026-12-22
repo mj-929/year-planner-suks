@@ -10,8 +10,8 @@ interface Props {
 }
 
 const {
-  title = "Sukriti's 2027 — A Cozy Year Planner",
-  description = 'A warm, cozy 2027 year planner with morning coffee notes, rituals, books, postcards, special dates, and calm reflection.',
+  title = "Sukriti's 2027 — A Cosy Year Planner",
+  description = 'A warm, cosy 2027 year planner with morning coffee notes, rituals, books, postcards, and calm reflection.',
 } = Astro.props;
 ---
 
@@ -30,13 +30,31 @@ const {
     <link rel="apple-touch-icon" href="/icon-192.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
-    <!-- Anti-flash theme & time-of-day sky initialization -->
+    <!-- Anti-flash Sheffield solar-aware theme & sky initialization -->
     <script is:inline>
       (function () {
-        var h = new Date().getHours();
-        var sky = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : h >= 17 && h < 20 ? 'sunset' : 'night';
-        var theme = sky === 'night' || sky === 'sunset' ? 'dark' : 'light';
-        document.documentElement.dataset.theme = theme;
+        var now = new Date();
+        var start = Date.UTC(now.getUTCFullYear(), 0, 1);
+        var cur = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+        var n = Math.floor((cur - start) / 86400000) + 1;
+        var lat = 53.3811, lon = -1.4701, d2r = Math.PI / 180, r2d = 180 / Math.PI;
+        function ev(sr) {
+          var t = n + ((sr ? 6 : 18) - lon / 15) / 24;
+          var M = 0.9856 * t - 3.289;
+          var L = ((M + 1.916 * Math.sin(M * d2r) + 0.02 * Math.sin(2 * M * d2r) + 282.634) % 360 + 360) % 360;
+          var RA = ((Math.atan(0.91764 * Math.tan(L * d2r)) * r2d) % 360 + 360) % 360;
+          RA = (RA + Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90) / 15;
+          var sd = 0.39782 * Math.sin(L * d2r), cd = Math.cos(Math.asin(sd));
+          var ch = Math.max(-1, Math.min(1, (Math.cos(90.833 * d2r) - sd * Math.sin(lat * d2r)) / (cd * Math.cos(lat * d2r))));
+          var H = (sr ? 360 - Math.acos(ch) * r2d : Math.acos(ch) * r2d) / 15;
+          var UT = ((H + RA - 0.06571 * t - 6.622 - lon / 15) % 24 + 24) % 24;
+          return cur + UT * 3600000;
+        }
+        var ms = now.getTime(), sr = ev(true), ss = ev(false);
+        var sky = ms >= sr - 2700000 && ms < sr + 2700000 ? 'dawn'
+          : ms >= sr + 2700000 && ms < ss - 3600000 ? (now.getUTCHours() < 12 ? 'morning' : 'afternoon')
+          : ms >= ss - 3600000 && ms < ss + 2700000 ? 'sunset' : 'night';
+        document.documentElement.dataset.theme = sky === 'night' || sky === 'sunset' ? 'dark' : 'light';
         document.documentElement.dataset.sky = sky;
       })();
     </script>
