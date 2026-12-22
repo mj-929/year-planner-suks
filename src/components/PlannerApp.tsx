@@ -386,6 +386,7 @@ export const PlannerApp: React.FC = () => {
     setState((prev) => {
       const cleaned: PlannerState = {
         ...prev,
+        events: prev.events.filter((ev) => !ev.title.toLowerCase().includes('(sample)')),
         goals: prev.goals.filter((g) => !g.isSample),
         trips: prev.trips.filter((t) => !t.isSample),
         dates: prev.dates.filter((d) => !d.isSample),
@@ -396,6 +397,7 @@ export const PlannerApp: React.FC = () => {
       };
       const nextVers: SectionVersions = {
         ...versionsRef.current,
+        events: nowIso,
         goals: nowIso,
         trips: nowIso,
         dates: nowIso,
@@ -411,6 +413,66 @@ export const PlannerApp: React.FC = () => {
     });
     schedulePush();
     toast('Starter sample items cleared.');
+  }, [schedulePush, toast]);
+
+  const handleFreshStart = useCallback(() => {
+    const nowIso = new Date().toISOString();
+    setState((prev) => {
+      const fresh: PlannerState = {
+        ...prev,
+        profile: { ...prev.profile, forestXp: 0 },
+        habits: prev.habits.map((h) => ({ ...h, doneDates: [] })),
+        supplements: prev.supplements.map((s) => ({ ...s, doneDates: [] })),
+        gentleCounter: { ...prev.gentleCounter, dates: [] },
+        water: { glassMl: prev.water.glassMl, logsByDate: {} },
+        coffee: { logsByDate: {} },
+        steps: { logsByDate: {} },
+        sleep: { logsByDate: {} },
+        readingLog: { pagesByDate: {} },
+        events: [],
+        goals: [],
+        trips: [],
+        dates: [],
+        plants: [],
+        books: [],
+        money: [],
+        journal: {},
+        focus: [],
+        activityLog: {},
+        wheel: { ...prev.wheel, lastResult: null },
+        vision: { mantra: '2027: calm, soft, warm, mine.', cards: [] },
+      };
+      const nextVers: SectionVersions = {
+        ...versionsRef.current,
+        profile: nowIso,
+        habits: nowIso,
+        supplements: nowIso,
+        gentleCounter: nowIso,
+        water: nowIso,
+        coffee: nowIso,
+        steps: nowIso,
+        sleep: nowIso,
+        readingLog: nowIso,
+        events: nowIso,
+        goals: nowIso,
+        trips: nowIso,
+        dates: nowIso,
+        plants: nowIso,
+        books: nowIso,
+        money: nowIso,
+        journal: nowIso,
+        focus: nowIso,
+        activityLog: nowIso,
+        wheel: nowIso,
+        vision: nowIso,
+      };
+      versionsRef.current = nextVers;
+      setVersions(nextVers);
+      saveToVault(fresh, nextVers);
+      return fresh;
+    });
+    schedulePush();
+    toast('All mock data cleared. Fresh canvas ready for 2027!');
   }, [schedulePush, toast]);
 
   const daysToEnd2027 = daysBetweenISO(todayISO(), '2027-12-31');
@@ -592,6 +654,7 @@ export const PlannerApp: React.FC = () => {
         onImportState={handleImportState}
         onForceSync={() => performPush()}
         onResetSamples={handleResetSamples}
+        onFreshStart={handleFreshStart}
         toast={toast}
       />
 

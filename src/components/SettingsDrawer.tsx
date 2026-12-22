@@ -33,6 +33,7 @@ interface SettingsDrawerProps {
   onImportState: (next: PlannerState) => void;
   onForceSync: () => Promise<void>;
   onResetSamples: () => void;
+  onFreshStart: () => void;
   toast: (msg: string) => void;
 }
 
@@ -46,6 +47,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   onImportState,
   onForceSync,
   onResetSamples,
+  onFreshStart,
   toast,
 }) => {
   const [tab, setTab] = useState<'general' | 'notes' | 'sync'>(initialTab);
@@ -54,6 +56,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   const [pairingMsg, setPairingMsg] = useState('');
   const [snapshots, setSnapshots] = useState<SnapshotSummary[]>([]);
   const [notesDraft, setNotesDraft] = useState('');
+  const [confirmFresh, setConfirmFresh] = useState(false);
 
   useEffect(() => {
     setTab(initialTab);
@@ -204,9 +207,43 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                   Last exported: {new Date(state.profile.lastBackupAt).toLocaleDateString()}
                 </span>
               )}
-              <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start', marginTop: 6 }} onClick={onResetSamples}>
-                Clear starter sample items
-              </button>
+              <div className="row" style={{ marginTop: 6 }}>
+                <button type="button" className="btn btn-sm" onClick={onResetSamples}>
+                  Clear sample items
+                </button>
+                {!confirmFresh ? (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ color: 'var(--terracotta)' }}
+                    onClick={() => setConfirmFresh(true)}
+                  >
+                    Start completely fresh…
+                  </button>
+                ) : (
+                  <div className="stack" style={{ width: '100%', padding: 12, borderRadius: 12, background: 'var(--terracotta-soft)', border: '1px solid var(--terracotta)' }}>
+                    <span className="small" style={{ color: 'var(--ink)' }}>
+                      This clears all mock logs, sample events, goals, trips, dates, plants, books, expenses, vision cards, journal entries, focus sessions, and XP (syncs to D1 if paired). Your name, sign-off, custom morning notes, letters, and spin wheel stay safe.
+                    </span>
+                    <div className="row">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        style={{ background: 'var(--terracotta)', borderColor: 'var(--terracotta)', color: '#fff' }}
+                        onClick={() => {
+                          onFreshStart();
+                          setConfirmFresh(false);
+                        }}
+                      >
+                        Yes, clear all mock data
+                      </button>
+                      <button type="button" className="btn btn-sm" onClick={() => setConfirmFresh(false)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}
