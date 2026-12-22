@@ -1,0 +1,47 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/jetbrains-mono';
+import '@/styles/tokens.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Sukriti's 2027 — A Cozy Year Planner",
+  description = 'A warm, cozy 2027 year planner with morning coffee notes, rituals, books, postcards, special dates, and calm reflection.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light" data-sky="morning">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FAF6F0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Sukriti 2027" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Anti-flash theme & time-of-day sky initialization -->
+    <script is:inline>
+      (function () {
+        var h = new Date().getHours();
+        var sky = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : h >= 17 && h < 20 ? 'sunset' : 'night';
+        var theme = sky === 'night' || sky === 'sunset' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.sky = sky;
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

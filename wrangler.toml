@@ -1,0 +1,13 @@
+name = "year-planner-suks"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+# Cloudflare D1 Database binding (free tier)
+# After creating your D1 database with:
+#   npx wrangler d1 create sukriti-planner-db
+# replace the database_id below with the ID printed by Wrangler.
+[[d1_databases]]
+binding = "DB"
+database_name = "sukriti-planner-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"

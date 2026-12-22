@@ -1,0 +1,33 @@
+---
+import Base from '@/layouts/Base.astro';
+import CoffeePoster from '@/components/CoffeePoster.astro';
+import { PlannerApp } from '@/components/PlannerApp';
+import { STARTER_MORNING_NOTES } from '@/data/morning-notes';
+---
+
+<Base>
+  <noscript>
+    <main style="max-width: 760px; margin: 40px auto; padding: 0 20px;">
+      <section class="sky-hero" data-phase="morning">
+        <div class="hero-copy">
+          <div>
+            <h1 class="hero-greeting">Good morning, Sukriti</h1>
+            <p class="hero-sub">Coffee is on. Pick one gentle thing for today and let the rest wait.</p>
+          </div>
+          <div class="morning-coaster">
+            <div class="coaster-label"><span>Morning note for you</span></div>
+            <p class="coaster-quote">&ldquo;{STARTER_MORNING_NOTES[0]}&rdquo;</p>
+          </div>
+        </div>
+        <div class="cup-stage">
+          <CoffeePoster />
+        </div>
+      </section>
+      <p class="nojs-banner">
+        Your morning greeting and note are always readable here. Turn on JavaScript to save rituals, dates, trips, books, journal entries, and sync across your phone and laptop.
+      </p>
+    </main>
+  </noscript>
+
+  <PlannerApp client:load />
+</Base>
