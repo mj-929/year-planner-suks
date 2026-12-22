@@ -239,36 +239,27 @@ export async function fetchCityWeather(loc: VisitorLocation = DEFAULT_LOCATION):
 }
 
 /**
- * Formats a subtle two-place time whisper between wherever she currently is
- * and India (IST), handling DST automatically. If she's visiting India,
- * switches tenderly to "Same sky · IST HH:MM".
+ * Always displays both Sheffield (Europe/London, handling GMT/BST automatically)
+ * and India (Asia/Kolkata, IST) side by side.
  */
 export function getCityIndiaTimeWhisper(
   date = new Date(),
-  loc: VisitorLocation = DEFAULT_LOCATION
+  _loc: VisitorLocation = DEFAULT_LOCATION
 ): string {
-  const ist = new Intl.DateTimeFormat('en-GB', {
+  const sheffield = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
+  const india = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   }).format(date);
 
-  if (loc.country === 'IN' || loc.timezone === 'Asia/Kolkata') {
-    return `${loc.city} · Same sky · ${ist}`;
-  }
-
-  let local = ist;
-  try {
-    local = new Intl.DateTimeFormat('en-GB', {
-      timeZone: loc.timezone,
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(date);
-  } catch {}
-
-  return `${loc.city} ${local} · IST ${ist}`;
+  return `Sheffield ${sheffield} · India ${india}`;
 }
 
 // Backwards-compatible aliases

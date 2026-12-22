@@ -650,7 +650,7 @@ export const PlannerApp: React.FC = () => {
               <Sunrise size={14} />
               <span>{SKY_LABELS[sky] || sky}</span>
             </span>
-            <span className="pill-btn time-whisper-pill" style={{ cursor: 'default', opacity: 0.88 }} title={`${location.city} and India (IST) right now`}>
+            <span className="pill-btn time-whisper-pill" style={{ cursor: 'default', opacity: 0.88 }} title="Sheffield (GMT/BST) and India (IST) right now">
               <span>{timeWhisper}</span>
             </span>
           </div>
