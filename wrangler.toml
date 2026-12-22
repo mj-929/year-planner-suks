@@ -9,5 +9,5 @@ pages_build_output_dir = "dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "sukriti-planner-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "e89c6ee8-6b94-4297-9df2-5f34b45562e3"
 migrations_dir = "migrations"
