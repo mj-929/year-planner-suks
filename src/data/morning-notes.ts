@@ -410,7 +410,6 @@ export const STARTER_OPEN_WHEN_LETTERS: OpenWhenLetter[] = [
     prompt: 'For the evenings when everything ran long.',
     body: 'Put the phone face down for ten minutes. Make something warm, drop your shoulders, and let tonight stay small. You do not need to fix anything before morning.',
     sealColor: 'plum',
-    isSample: true,
   },
   {
     id: 'letter-miss-me',
@@ -418,7 +417,6 @@ export const STARTER_OPEN_WHEN_LETTERS: OpenWhenLetter[] = [
     prompt: 'Even on a busy afternoon.',
     body: 'Text me one word, even if it is just "coffee". I am probably thinking about our next slow walk together too.',
     sealColor: 'rose',
-    isSample: true,
   },
   {
     id: 'letter-doubt',
@@ -426,7 +424,6 @@ export const STARTER_OPEN_WHEN_LETTERS: OpenWhenLetter[] = [
     prompt: 'When your mind turns loud.',
     body: 'Think of the last hard week you handled quietly and kept going anyway. You have so much steadiness in you, even when you cannot feel it.',
     sealColor: 'sage',
-    isSample: true,
   },
   {
     id: 'letter-good-day',
@@ -434,7 +431,6 @@ export const STARTER_OPEN_WHEN_LETTERS: OpenWhenLetter[] = [
     prompt: 'Save this feeling on paper.',
     body: 'Write down one small detail from today before it blurs into the week. Tell me everything later over coffee or ice cream.',
     sealColor: 'honey',
-    isSample: true,
   },
 ];
 

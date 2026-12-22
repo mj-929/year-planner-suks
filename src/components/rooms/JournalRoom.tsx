@@ -163,9 +163,6 @@ export const JournalRoom: React.FC<JournalRoomProps> = ({ state, birthdayInfo, m
               </div>
               <div className="font-display" style={{ fontSize: 17 }}>{letter.title}</div>
               <div className="small muted" style={{ marginTop: 4 }}>{letter.prompt}</div>
-              {letter.isSample && (
-                <span className="sample-tag" style={{ marginTop: 10 }}>Starter note · edit in Settings</span>
-              )}
             </button>
           ))}
         </div>

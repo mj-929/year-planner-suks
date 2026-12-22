@@ -2,63 +2,15 @@ import { STARTER_OPEN_WHEN_LETTERS } from './morning-notes';
 import {
   DEFAULT_BIRTHDAY_LETTER,
   DEFAULT_THIRTY_THINGS,
-  SUKRITI_BIRTH_DAY,
-  SUKRITI_BIRTH_MONTH,
-  SUKRITI_BIRTH_YEAR,
 } from './birthday';
-import {
-  MATCH_DAY,
-  MATCH_MONTH,
-  MATCH_YEAR,
-} from './special-dates';
-import { addDaysISO, todayISO } from '@/lib/timeOfDay';
-import type { PlannerState, SpecialDateItem } from '@/lib/types';
+import type { PlannerState } from '@/lib/types';
 
-export const SUKRITI_BIRTHDAY_DATE: SpecialDateItem = {
-  id: 'dt-sukriti-bday',
-  title: "Sukriti's Birthday",
-  person: 'Born Aug 19, 1997 · Turns 30 in 2027',
-  kind: 'birthday',
-  month: SUKRITI_BIRTH_MONTH,
-  day: SUKRITI_BIRTH_DAY,
-  year: SUKRITI_BIRTH_YEAR,
-  note: 'Always protected & celebrated here',
-  pinned: true,
-  candleLit: true,
-  isPermanent: true,
-};
-
-export const SUKRITI_MATCH_DATE: SpecialDateItem = {
-  id: 'dt-match-anniv',
-  title: 'The Day We Matched',
-  person: 'November 22, 2026',
-  kind: 'anniversary',
-  month: MATCH_MONTH,
-  day: MATCH_DAY,
-  year: MATCH_YEAR,
-  note: 'Where it all quietly started',
-  pinned: true,
-  candleLit: true,
-  isPermanent: true,
-};
-
-export function createInitialState(now = new Date()): PlannerState {
-  const today = todayISO(now);
-  const y1 = addDaysISO(today, -1);
-  const y2 = addDaysISO(today, -2);
-  const y3 = addDaysISO(today, -3);
-  const y4 = addDaysISO(today, -4);
-  const y5 = addDaysISO(today, -5);
-
-  // Build gentle starter activity map so the 38-week quilt is inviting, clearly marked editable
-  const activityLog: Record<string, number> = {
-    [today]: 4,
-    [y1]: 5,
-    [y2]: 3,
-    [y3]: 4,
-    [y5]: 2,
-  };
-
+/**
+ * Clean, zero-mock-data initial state for Sukriti's 2027 planner.
+ * Every log, card, date, trip, book, plant, expense, and journal entry starts
+ * genuinely empty so nothing fake ever appears when she opens the link.
+ */
+export function createInitialState(): PlannerState {
   return {
     schemaVersion: 1,
     profile: {
@@ -75,7 +27,7 @@ export function createInitialState(now = new Date()): PlannerState {
       sleepGoal: 8,
       readingPagesGoal: 20,
       readingBooksGoal: 24,
-      forestXp: 340,
+      forestXp: 0,
       lastBackupAt: null,
     },
     habits: [
@@ -85,7 +37,7 @@ export function createInitialState(now = new Date()): PlannerState {
         subtitle: 'Five quiet minutes first',
         icon: 'coffee',
         color: 'honey',
-        doneDates: [y5, y3, y2, y1, today],
+        doneDates: [],
         targetDaysPerWeek: 7,
       },
       {
@@ -94,7 +46,7 @@ export function createInitialState(now = new Date()): PlannerState {
         subtitle: '20 min outside',
         icon: 'footprints',
         color: 'sage',
-        doneDates: [y4, y2, y1],
+        doneDates: [],
         targetDaysPerWeek: 5,
       },
       {
@@ -103,7 +55,7 @@ export function createInitialState(now = new Date()): PlannerState {
         subtitle: '20 gentle pages',
         icon: 'book',
         color: 'rose',
-        doneDates: [y5, y4, y2, y1],
+        doneDates: [],
         targetDaysPerWeek: 6,
       },
       {
@@ -112,7 +64,7 @@ export function createInitialState(now = new Date()): PlannerState {
         subtitle: 'Pilates or gentle yoga',
         icon: 'sparkles',
         color: 'lavender',
-        doneDates: [y3, y1],
+        doneDates: [],
         targetDaysPerWeek: 4,
       },
       {
@@ -121,7 +73,7 @@ export function createInitialState(now = new Date()): PlannerState {
         subtitle: 'Unwind slowly',
         icon: 'moon',
         color: 'sky',
-        doneDates: [y5, y3, y2, y1],
+        doneDates: [],
         targetDaysPerWeek: 7,
       },
       {
@@ -130,203 +82,34 @@ export function createInitialState(now = new Date()): PlannerState {
         subtitle: 'Tiny moments count',
         icon: 'feather',
         color: 'terracotta',
-        doneDates: [y2, y1],
+        doneDates: [],
         targetDaysPerWeek: 5,
       },
     ],
     water: {
       glassMl: 250,
-      logsByDate: {
-        [today]: 5,
-        [y1]: 7,
-        [y2]: 6,
-      },
+      logsByDate: {},
     },
     coffee: {
-      logsByDate: {
-        [today]: { count: 1, favorite: 'Iced oat latte' },
-      },
+      logsByDate: {},
     },
     steps: {
-      logsByDate: {
-        [today]: 4280,
-        [y1]: 8420,
-        [y2]: 6150,
-        [y3]: 5200,
-        [y4]: 7600,
-        [y5]: 4900,
-      },
+      logsByDate: {},
     },
     sleep: {
-      logsByDate: {
-        [today]: { hours: 7.5, quality: 4, bedtime: '23:15', wakeTime: '06:45' },
-        [y1]: { hours: 8, quality: 5, bedtime: '23:00', wakeTime: '07:00' },
-      },
+      logsByDate: {},
     },
-    supplements: [
-      {
-        id: 'sup-d3',
-        name: 'Vitamin D',
-        dose: '1 drop / tablet',
-        timeOfDay: 'Morning',
-        color: 'honey',
-        doneDates: [y1, today],
-      },
-      {
-        id: 'sup-mag',
-        name: 'Magnesium',
-        dose: '1 capsule',
-        timeOfDay: 'Evening',
-        color: 'lavender',
-        doneDates: [y1],
-      },
-      {
-        id: 'sup-omega',
-        name: 'Omega-3',
-        dose: 'With lunch',
-        timeOfDay: 'Afternoon',
-        color: 'sage',
-        doneDates: [],
-      },
-    ],
+    supplements: [],
     gentleCounter: {
       label: 'Slow mornings without doom-scrolling',
       note: 'No reset guilt. Every quiet morning simply adds a star.',
-      dates: [y5, y3, y1, today],
+      dates: [],
     },
-    events: [
-      {
-        id: 'ev-coffee-date',
-        title: 'Try the new corner cafe (sample)',
-        date: addDaysISO(today, 2),
-        time: '17:00',
-        category: 'date',
-        done: false,
-      },
-      {
-        id: 'ev-pilates',
-        title: 'Gentle stretch session (sample)',
-        date: addDaysISO(today, 1),
-        time: '08:00',
-        category: 'care',
-        done: false,
-      },
-      {
-        id: 'ev-bookshop',
-        title: 'Slow Sunday bookshop visit (sample)',
-        date: addDaysISO(today, 4),
-        time: '11:30',
-        category: 'date',
-        done: false,
-      },
-    ],
-    goals: [
-      {
-        id: 'g-slow',
-        title: 'Build softer mornings',
-        subtitle: 'Sample goal, edit to make it yours',
-        color: 'rose',
-        targetDate: '2027-06-30',
-        isSample: true,
-        steps: [
-          { id: 'gs-1', text: 'Keep phone across the room at night', done: true },
-          { id: 'gs-2', text: 'Read my morning note with coffee', done: true },
-          { id: 'gs-3', text: 'Take a 15 minute sunlight pause', done: false },
-          { id: 'gs-4', text: 'Write three good things twice a week', done: false },
-        ],
-      },
-      {
-        id: 'g-read',
-        title: 'Read 24 books I truly love',
-        subtitle: 'Sample goal, drop anything that bores you',
-        color: 'sage',
-        targetDate: '2027-12-31',
-        isSample: true,
-        steps: [
-          { id: 'gr-1', text: 'Pick three cozy titles for winter', done: true },
-          { id: 'gr-2', text: 'Finish 6 books by spring', done: false },
-          { id: 'gr-3', text: 'Keep a tiny favorite quote list', done: false },
-          { id: 'gr-4', text: 'Visit one indie bookstore each season', done: false },
-        ],
-      },
-      {
-        id: 'g-travel',
-        title: 'Take two slow getaways',
-        subtitle: 'Sample goal, add real dates anytime',
-        color: 'honey',
-        targetDate: '2027-11-30',
-        isSample: true,
-        steps: [
-          { id: 'gt-1', text: 'Shortlist three dream towns', done: true },
-          { id: 'gt-2', text: 'Save a postcard fund each month', done: false },
-          { id: 'gt-3', text: 'Book trains or flights with no rush', done: false },
-        ],
-      },
-    ],
-    trips: [
-      {
-        id: 'tr-udaipur',
-        destination: 'Udaipur',
-        note: 'Sample postcard · Lake sunsets & rooftop chai',
-        startDate: '2027-03-14',
-        endDate: '2027-03-17',
-        theme: 'palace',
-        isSample: true,
-        packing: [
-          { id: 'p-1', text: 'Sunglasses & linen scarf', packed: true },
-          { id: 'p-2', text: 'Camera or film roll', packed: false },
-          { id: 'p-3', text: 'Comfy walking sandals', packed: false },
-          { id: 'p-4', text: 'Favorite book for the train', packed: false },
-        ],
-      },
-      {
-        id: 'tr-goa',
-        destination: 'Goa',
-        note: 'Sample postcard · Slow cafes & quiet beaches',
-        startDate: '2027-11-18',
-        endDate: '2027-11-22',
-        theme: 'coast',
-        isSample: true,
-        packing: [
-          { id: 'p-5', text: 'Sunscreen & wide hat', packed: false },
-          { id: 'p-6', text: 'Two breezy evening dresses', packed: false },
-          { id: 'p-7', text: 'Playlist downloaded offline', packed: true },
-        ],
-      },
-    ],
+    events: [],
+    goals: [],
+    trips: [],
     dates: [],
-    plants: [
-      {
-        id: 'pl-1',
-        name: 'Basil',
-        species: 'Window herb (sample)',
-        waterEveryDays: 3,
-        lastWatered: addDaysISO(today, -3),
-        potColor: 'terracotta',
-        style: 'fern',
-        isSample: true,
-      },
-      {
-        id: 'pl-2',
-        name: 'Miso',
-        species: 'Monstera (sample)',
-        waterEveryDays: 6,
-        lastWatered: addDaysISO(today, -2),
-        potColor: 'sage',
-        style: 'monstera',
-        isSample: true,
-      },
-      {
-        id: 'pl-3',
-        name: 'Sunny',
-        species: 'Tiny cactus (sample)',
-        waterEveryDays: 14,
-        lastWatered: addDaysISO(today, -5),
-        potColor: 'cream',
-        style: 'cactus',
-        isSample: true,
-      },
-    ],
+    plants: [],
     wheel: {
       activePresetId: 'date-night',
       lastResult: null,
@@ -371,128 +154,26 @@ export function createInitialState(now = new Date()): PlannerState {
         },
       ],
     },
-    books: [
-      {
-        id: 'bk-1',
-        title: 'Normal People',
-        author: 'Sally Rooney',
-        totalPages: 273,
-        currentPage: 112,
-        status: 'reading',
-        spineColor: '#7B9B8C',
-        textColor: '#FBF7F0',
-        isSample: true,
-      },
-      {
-        id: 'bk-2',
-        title: 'Before the Coffee Gets Cold',
-        author: 'Toshikazu Kawaguchi',
-        totalPages: 213,
-        currentPage: 68,
-        status: 'reading',
-        spineColor: '#B85D6E',
-        textColor: '#FFF7F1',
-        isSample: true,
-      },
-      {
-        id: 'bk-3',
-        title: 'The Midnight Library',
-        author: 'Matt Haig',
-        totalPages: 304,
-        currentPage: 304,
-        status: 'finished',
-        spineColor: '#36415E',
-        textColor: '#F5E9D3',
-        finishedDate: y3,
-        isSample: true,
-      },
-      {
-        id: 'bk-4',
-        title: 'Circe',
-        author: 'Madeline Miller',
-        totalPages: 393,
-        currentPage: 393,
-        status: 'finished',
-        spineColor: '#C58B3B',
-        textColor: '#FFF9F0',
-        finishedDate: y5,
-        isSample: true,
-      },
-      {
-        id: 'bk-5',
-        title: 'Piranesi',
-        author: 'Susanna Clarke',
-        totalPages: 274,
-        currentPage: 274,
-        status: 'finished',
-        spineColor: '#6A4D6D',
-        textColor: '#FBF3EE',
-        finishedDate: addDaysISO(today, -14),
-        isSample: true,
-      },
-      {
-        id: 'bk-6',
-        title: 'Pachinko',
-        author: 'Min Jin Lee',
-        totalPages: 490,
-        currentPage: 0,
-        status: 'want',
-        spineColor: '#9E4B5A',
-        textColor: '#FFF6EF',
-        isSample: true,
-      },
-    ],
+    books: [],
     readingLog: {
-      pagesByDate: {
-        [today]: 15,
-        [y1]: 28,
-        [y2]: 19,
-        [y3]: 32,
-        [y4]: 12,
-        [y5]: 24,
-      },
+      pagesByDate: {},
     },
-    money: [
-      { id: 'ex-1', title: 'Specialty coffee beans', amount: 14, category: 'Coffee & Treats', date: today, isSample: true },
-      { id: 'ex-2', title: 'Weekly groceries', amount: 48, category: 'Food', date: y1, isSample: true },
-      { id: 'ex-3', title: 'Dinner out', amount: 38, category: 'Fun & Dates', date: y2, isSample: true },
-      { id: 'ex-4', title: 'Cosy scented candle', amount: 16, category: 'Home', date: y3, isSample: true },
-      { id: 'ex-5', title: 'Skincare refill', amount: 22, category: 'Care', date: y4, isSample: true },
-    ],
-    journal: {
-      [today]: {
-        date: today,
-        mood: 4,
-        energy: 3,
-        threeGood: ['First warm cup of coffee', 'Sunlight through the curtains', ''],
-        note: '',
-      },
-    },
+    money: [],
+    journal: {},
     lifeWheel: {
-      Body: 7,
-      Mind: 7,
-      Mood: 8,
-      Love: 9,
-      People: 8,
-      Craft: 7,
-      Rest: 6,
-      Wonder: 8,
+      Body: 5,
+      Mind: 5,
+      Mood: 5,
+      Love: 5,
+      People: 5,
+      Craft: 5,
+      Rest: 5,
+      Wonder: 5,
     },
-    focus: [
-      { id: 'fc-1', date: today, minutes: 25, label: 'Quiet reading' },
-      { id: 'fc-2', date: y1, minutes: 25, label: 'Evening journal' },
-      { id: 'fc-3', date: y3, minutes: 25, label: 'Trip planning' },
-    ],
+    focus: [],
     vision: {
       mantra: '2027: calm, soft, warm, mine.',
-      cards: [
-        { id: 'vc-1', caption: 'Slow morning coffee by the window', tone: 'coffee', isSample: true },
-        { id: 'vc-2', caption: 'Sunsets by calm water', tone: 'sunrise', tall: true, isSample: true },
-        { id: 'vc-3', caption: 'Stacks of well-loved books', tone: 'books', isSample: true },
-        { id: 'vc-4', caption: 'Long walks in soft green parks', tone: 'meadow', isSample: true },
-        { id: 'vc-5', caption: 'Candlelit dinners & easy laughter', tone: 'rose', isSample: true },
-        { id: 'vc-6', caption: 'Stargazing on a quiet terrace', tone: 'twilight', isSample: true },
-      ],
+      cards: [],
     },
     loveNotes: {
       customMorningNotes: [],
@@ -505,6 +186,6 @@ export function createInitialState(now = new Date()): PlannerState {
       letterText: DEFAULT_BIRTHDAY_LETTER,
       thirtyThings: DEFAULT_THIRTY_THINGS,
     },
-    activityLog,
+    activityLog: {},
   };
 }
