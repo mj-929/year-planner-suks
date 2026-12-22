@@ -1,10 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Award, Flower2, Heart, Mail, Pause, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { getWeekDates, todayISO } from '@/lib/timeOfDay';
+import { DEFAULT_BIRTHDAY_LETTER, type BirthdayInfo } from '@/data/birthday';
+import { DEFAULT_ANNIVERSARY_LETTER, type MatchInfo } from '@/data/special-dates';
+import {
+  SealedAnniversaryLetterCard,
+  SealedBirthdayLetterCard,
+} from '@/components/BirthdayExperience';
 import type { LifeWheelState, OpenWhenLetter, PlannerState, SectionKey, VisionCard } from '@/lib/types';
 
 interface JournalRoomProps {
   state: PlannerState;
+  birthdayInfo: BirthdayInfo;
+  matchInfo: MatchInfo;
   updateSection: <K extends SectionKey>(
     key: K,
     updater: (prev: PlannerState[K]) => PlannerState[K]
@@ -39,7 +47,7 @@ const SEAL_BG: Record<OpenWhenLetter['sealColor'], string> = {
   sage: '#4e6e58',
 };
 
-export const JournalRoom: React.FC<JournalRoomProps> = ({ state, updateSection, toast }) => {
+export const JournalRoom: React.FC<JournalRoomProps> = ({ state, birthdayInfo, matchInfo, updateSection, toast }) => {
   const today = todayISO();
   const weekDates = getWeekDates(today);
   const entry = state.journal[today] || {
@@ -121,6 +129,20 @@ export const JournalRoom: React.FC<JournalRoomProps> = ({ state, updateSection, 
           <Mail size={18} style={{ color: 'var(--accent)' }} />
         </div>
         <div className="letter-grid">
+          {birthdayInfo.isBirthday && (
+            <SealedBirthdayLetterCard
+              info={birthdayInfo}
+              letterText={state.birthday?.letterText || DEFAULT_BIRTHDAY_LETTER}
+              partnerSignoff={state.profile.partnerSignoff}
+            />
+          )}
+          {matchInfo.isAnniversary && (
+            <SealedAnniversaryLetterCard
+              info={matchInfo}
+              letterText={DEFAULT_ANNIVERSARY_LETTER}
+              partnerSignoff={state.profile.partnerSignoff}
+            />
+          )}
           {state.loveNotes.letters.map((letter) => (
             <button
               key={letter.id}

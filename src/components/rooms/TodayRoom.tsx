@@ -14,16 +14,29 @@ import {
 } from 'lucide-react';
 import { parseQuickCapture } from '@/lib/nlp';
 import { addDaysISO, formatShortDate, todayISO } from '@/lib/timeOfDay';
+import {
+  DEFAULT_BIRTHDAY_LETTER,
+  DEFAULT_THIRTY_THINGS,
+  type BirthdayInfo,
+} from '@/data/birthday';
+import {
+  DEFAULT_ANNIVERSARY_LETTER,
+  type MatchInfo,
+} from '@/data/special-dates';
+import { AnniversaryBannerCard, BirthdayCenterpiece } from '@/components/BirthdayExperience';
 import type { HabitItem, PlannerState, SectionKey } from '@/lib/types';
 
 interface TodayRoomProps {
   state: PlannerState;
+  birthdayInfo: BirthdayInfo;
+  matchInfo: MatchInfo;
   updateSection: <K extends SectionKey>(
     key: K,
     updater: (prev: PlannerState[K]) => PlannerState[K]
   ) => void;
   onCapture: (input: string) => void;
   onOpenRoom: (room: 'plans' | 'people' | 'library' | 'journal') => void;
+  onReplayPetals: () => void;
   toast: (msg: string) => void;
 }
 
@@ -46,9 +59,12 @@ const MOODS = [
 
 export const TodayRoom: React.FC<TodayRoomProps> = ({
   state,
+  birthdayInfo,
+  matchInfo,
   updateSection,
   onCapture,
   onOpenRoom,
+  onReplayPetals,
   toast,
 }) => {
   const today = todayISO();
@@ -179,6 +195,65 @@ export const TodayRoom: React.FC<TodayRoomProps> = ({
 
   return (
     <div className="room-pane">
+      {birthdayInfo.isBirthday && (
+        <BirthdayCenterpiece
+          info={birthdayInfo}
+          birthday={
+            state.birthday || {
+              wish: '',
+              wishYear: null,
+              candleBlownYear: null,
+              letterText: DEFAULT_BIRTHDAY_LETTER,
+              thirtyThings: DEFAULT_THIRTY_THINGS,
+            }
+          }
+          partnerSignoff={state.profile.partnerSignoff}
+          onBlowCandle={() => {
+            const cur = state.birthday || {
+              wish: '',
+              wishYear: null,
+              candleBlownYear: null,
+              letterText: DEFAULT_BIRTHDAY_LETTER,
+              thirtyThings: DEFAULT_THIRTY_THINGS,
+            };
+            const willBlow = cur.candleBlownYear !== birthdayInfo.year;
+            updateSection('birthday', () => ({
+              ...cur,
+              candleBlownYear: willBlow ? birthdayInfo.year : null,
+            }));
+            if (willBlow) {
+              onReplayPetals();
+              toast('Make a sweet wish for your 30s.');
+            }
+          }}
+          onSaveWish={(wish) => {
+            const cur = state.birthday || {
+              wish: '',
+              wishYear: null,
+              candleBlownYear: null,
+              letterText: DEFAULT_BIRTHDAY_LETTER,
+              thirtyThings: DEFAULT_THIRTY_THINGS,
+            };
+            updateSection('birthday', () => ({
+              ...cur,
+              wish,
+              wishYear: birthdayInfo.year,
+            }));
+            toast('Your birthday wish is tucked away safely.');
+          }}
+          onReplayPetals={onReplayPetals}
+        />
+      )}
+
+      {!birthdayInfo.isBirthday && matchInfo.isAnniversary && (
+        <AnniversaryBannerCard
+          info={matchInfo}
+          letterText={DEFAULT_ANNIVERSARY_LETTER}
+          partnerSignoff={state.profile.partnerSignoff}
+          onReplayPetals={onReplayPetals}
+        />
+      )}
+
       {/* Natural-language Quick Capture (Video 1 & Video 2) */}
       <form
         className="capture-bar"

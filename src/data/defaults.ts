@@ -1,6 +1,46 @@
 import { STARTER_OPEN_WHEN_LETTERS } from './morning-notes';
+import {
+  DEFAULT_BIRTHDAY_LETTER,
+  DEFAULT_THIRTY_THINGS,
+  SUKRITI_BIRTH_DAY,
+  SUKRITI_BIRTH_MONTH,
+  SUKRITI_BIRTH_YEAR,
+} from './birthday';
+import {
+  MATCH_DAY,
+  MATCH_MONTH,
+  MATCH_YEAR,
+} from './special-dates';
 import { addDaysISO, todayISO } from '@/lib/timeOfDay';
-import type { PlannerState } from '@/lib/types';
+import type { PlannerState, SpecialDateItem } from '@/lib/types';
+
+export const SUKRITI_BIRTHDAY_DATE: SpecialDateItem = {
+  id: 'dt-sukriti-bday',
+  title: "Sukriti's Birthday",
+  person: 'Born Aug 19, 1997 · Turns 30 in 2027',
+  kind: 'birthday',
+  month: SUKRITI_BIRTH_MONTH,
+  day: SUKRITI_BIRTH_DAY,
+  year: SUKRITI_BIRTH_YEAR,
+  note: 'Always protected & celebrated here',
+  pinned: true,
+  candleLit: true,
+  isPermanent: true,
+};
+
+export const SUKRITI_MATCH_DATE: SpecialDateItem = {
+  id: 'dt-match-anniv',
+  title: 'The Day We Matched',
+  person: 'November 22, 2026',
+  kind: 'anniversary',
+  month: MATCH_MONTH,
+  day: MATCH_DAY,
+  year: MATCH_YEAR,
+  note: 'Where it all quietly started',
+  pinned: true,
+  candleLit: true,
+  isPermanent: true,
+};
 
 export function createInitialState(now = new Date()): PlannerState {
   const today = todayISO(now);
@@ -254,32 +294,7 @@ export function createInitialState(now = new Date()): PlannerState {
         ],
       },
     ],
-    dates: [
-      {
-        id: 'dt-sample-bday',
-        title: 'Sample Birthday',
-        person: 'Edit or add your loved ones',
-        kind: 'birthday',
-        month: 4,
-        day: 12,
-        note: 'Tap the cake to light the candle',
-        pinned: false,
-        candleLit: true,
-        isSample: true,
-      },
-      {
-        id: 'dt-sample-anniv',
-        title: 'Our Anniversary',
-        person: 'Replace with our real date',
-        kind: 'anniversary',
-        month: 2,
-        day: 14,
-        note: 'Tap Edit to set the exact day',
-        pinned: true,
-        candleLit: false,
-        isSample: true,
-      },
-    ],
+    dates: [],
     plants: [
       {
         id: 'pl-1',
@@ -482,6 +497,13 @@ export function createInitialState(now = new Date()): PlannerState {
     loveNotes: {
       customMorningNotes: [],
       letters: STARTER_OPEN_WHEN_LETTERS,
+    },
+    birthday: {
+      wish: '',
+      wishYear: null,
+      candleBlownYear: null,
+      letterText: DEFAULT_BIRTHDAY_LETTER,
+      thirtyThings: DEFAULT_THIRTY_THINGS,
     },
     activityLog,
   };

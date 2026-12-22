@@ -1181,6 +1181,86 @@ img {
   }
 }
 
+/* Birthday petal shower (respects prefers-reduced-motion) */
+.petal-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 80;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(38px, 108vh, 0) rotate(290deg);
+    opacity: 0;
+  }
+}
+
+.petal-flake {
+  position: absolute;
+  top: -16px;
+  border-radius: 60% 40% 60% 40%;
+  animation-name: petalFall;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+  opacity: 0;
+}
+
+/* 30 little things keepsake grid (clean 6x5 on desktop) */
+.thirty-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1020px) {
+  .thirty-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .thirty-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.thirty-card {
+  min-height: 76px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+
+.thirty-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.thirty-card.is-open {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  font-family: var(--font-display);
+}
+
 /* Mobile bottom dock */
 .mobile-dock {
   display: none;

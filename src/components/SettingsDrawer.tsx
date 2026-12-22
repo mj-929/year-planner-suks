@@ -266,7 +266,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               onClick={() => {
                 const lines = notesDraft.split('\n').map((s) => s.trim()).filter(Boolean);
                 updateSection('loveNotes', (prev) => ({ ...prev, customMorningNotes: lines }));
-                toast(lines.length ? `Saved ${lines.length} morning notes.` : 'Reverted to starter notes.');
+                toast(lines.length ? `Saved ${lines.length} morning notes.` : 'Reverted to 365 built-in notes.');
               }}
             >
               Save morning notes

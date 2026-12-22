@@ -129,7 +129,11 @@ export const PeopleRoom: React.FC<PeopleRoomProps> = ({ state, updateSection, to
                     </span>
                     <h2 className="card-title" style={{ fontSize: 24, marginTop: 4 }}>{d.title}</h2>
                     <div className="small muted">
-                      {MONTH_NAMES[d.month - 1]} {d.day} · {d.person}
+                      {MONTH_NAMES[d.month - 1]} {d.day}
+                      {d.year ? `, ${d.year}` : ''} · {d.person}
+                      {d.id === 'dt-match-anniv' && d.year === 2026
+                        ? ` · ${Math.max(0, daysBetweenISO('2026-11-22', today))} days together`
+                        : ''}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
@@ -257,15 +261,17 @@ export const PeopleRoom: React.FC<PeopleRoomProps> = ({ state, updateSection, to
                   >
                     <Heart size={13} fill={d.pinned ? 'currentColor' : 'none'} style={{ color: d.pinned ? 'var(--accent)' : undefined }} />
                   </button>
-                  <button
-                    type="button"
-                    className="btn-ghost btn-sm"
-                    style={{ padding: 4 }}
-                    aria-label={`Remove ${d.title}`}
-                    onClick={() => updateSection('dates', (prev) => prev.filter((item) => item.id !== d.id))}
-                  >
-                    <Trash2 size={13} />
-                  </button>
+                  {!d.isPermanent && (
+                    <button
+                      type="button"
+                      className="btn-ghost btn-sm"
+                      style={{ padding: 4 }}
+                      aria-label={`Remove ${d.title}`}
+                      onClick={() => updateSection('dates', (prev) => prev.filter((item) => item.id !== d.id))}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
                 </div>
               </div>
             );

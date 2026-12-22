@@ -11,6 +11,7 @@ export interface CupSceneController {
   setRoomMood: (room: string) => void;
   setTheme: (theme: 'light' | 'dark') => void;
   setSky: (sky: 'dawn' | 'morning' | 'afternoon' | 'sunset' | 'night') => void;
+  setBirthday: (active: boolean) => void;
   destroy: () => void;
 }
 
@@ -345,7 +346,25 @@ export function mountCoffeeCup(opts: CupSceneOptions): CupSceneController | null
 
   let curTheme = opts.getTheme();
   let curSky = opts.getSkyPhase();
+  let isBirthday = false;
   applyMood(curTheme, curSky);
+
+  function applyBirthdayGlow() {
+    if (isBirthday) {
+      warmPoint.color.set('#ffd27d');
+      warmPoint.intensity = 2.4;
+      rimLight.color.set('#f49bb4');
+      rimLight.intensity = 1.65;
+      dustMat.color.set('#ffd56b');
+      dustMat.opacity = 0.96;
+      dustMat.size = quality === 'full' ? 0.075 : 0.06;
+      steamUniforms.uColor.value.set('#ffe5cf');
+      steamUniforms.uIntensity.value = 0.52;
+    } else {
+      dustMat.size = quality === 'full' ? 0.055 : 0.045;
+      applyMood(curTheme, curSky);
+    }
+  }
 
   // Room pose target
   const targetRot = { x: 0.08, y: -0.35 };
@@ -447,10 +466,16 @@ export function mountCoffeeCup(opts: CupSceneOptions): CupSceneController | null
     setTheme(theme) {
       curTheme = theme;
       applyMood(curTheme, curSky);
+      if (isBirthday) applyBirthdayGlow();
     },
     setSky(sky) {
       curSky = sky;
       applyMood(curTheme, curSky);
+      if (isBirthday) applyBirthdayGlow();
+    },
+    setBirthday(active) {
+      isBirthday = active;
+      applyBirthdayGlow();
     },
     destroy() {
       cancelAnimationFrame(rafId);

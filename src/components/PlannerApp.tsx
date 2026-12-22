@@ -11,6 +11,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { createInitialState } from '@/data/defaults';
+import { getBirthdayInfo } from '@/data/birthday';
+import { getMatchInfo } from '@/data/special-dates';
 import { parseQuickCapture } from '@/lib/nlp';
 import {
   loadFromLocalStorage,
@@ -40,6 +42,7 @@ import type {
 } from '@/lib/types';
 import { SkyHero } from './SkyHero';
 import { SettingsDrawer } from './SettingsDrawer';
+import { BirthdayPetalShower } from './BirthdayExperience';
 import { TodayRoom } from './rooms/TodayRoom';
 import { PlansRoom } from './rooms/PlansRoom';
 import { WellbeingRoom } from './rooms/WellbeingRoom';
@@ -75,6 +78,8 @@ export const PlannerApp: React.FC = () => {
   const [settingsTab, setSettingsTab] = useState<'general' | 'notes' | 'sync'>('general');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [clockTick, setClockTick] = useState(() => new Date());
+  const [petalBurstKey, setPetalBurstKey] = useState<number>(0);
+  const [showPetals, setShowPetals] = useState(false);
   const [syncInfo, setSyncInfo] = useState<SyncInfo>({
     status: 'local',
     lastSyncedAt: null,
@@ -135,6 +140,59 @@ export const PlannerApp: React.FC = () => {
 
   const sky = useMemo(() => resolveSkyPhase('auto', clockTick), [clockTick]);
   const theme = useMemo(() => resolveTheme('auto', sky), [sky]);
+  const birthdayInfo = useMemo(() => getBirthdayInfo(clockTick, false), [clockTick]);
+  const matchInfo = useMemo(() => getMatchInfo(clockTick, false), [clockTick]);
+
+  // Remove any previously auto-pinned surprise countdown cards so dates stay a surprise
+  useEffect(() => {
+    if (!hydrated) return;
+    if (state.dates.some((d) => d.id === 'dt-sukriti-bday' || d.id === 'dt-match-anniv')) {
+      setState((prev) => ({
+        ...prev,
+        dates: prev.dates.filter(
+          (d) => d.id !== 'dt-sukriti-bday' && d.id !== 'dt-match-anniv'
+        ),
+      }));
+    }
+  }, [hydrated, state.dates]);
+
+  const triggerPetals = useCallback(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    setPetalBurstKey((k) => k + 1);
+    setShowPetals(true);
+    window.setTimeout(() => setShowPetals(false), 7600);
+  }, []);
+
+  // Gentle automatic petal shower once on her real birthday or match anniversary visit
+  useEffect(() => {
+    if (!hydrated) return;
+    if (birthdayInfo.isBirthday && !birthdayInfo.isPreview) {
+      const key = `sukriti_bday_petals_${birthdayInfo.year}`;
+      try {
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, '1');
+          triggerPetals();
+        }
+      } catch {}
+    } else if (matchInfo.isAnniversary && !matchInfo.isPreview) {
+      const key = `sukriti_anniv_petals_${matchInfo.year}`;
+      try {
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, '1');
+          triggerPetals();
+        }
+      } catch {}
+    }
+  }, [
+    hydrated,
+    birthdayInfo.isBirthday,
+    birthdayInfo.isPreview,
+    birthdayInfo.year,
+    matchInfo.isAnniversary,
+    matchInfo.isPreview,
+    matchInfo.year,
+    triggerPetals,
+  ]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -389,7 +447,7 @@ export const PlannerApp: React.FC = () => {
         events: prev.events.filter((ev) => !ev.title.toLowerCase().includes('(sample)')),
         goals: prev.goals.filter((g) => !g.isSample),
         trips: prev.trips.filter((t) => !t.isSample),
-        dates: prev.dates.filter((d) => !d.isSample),
+        dates: prev.dates.filter((d) => d.isPermanent || !d.isSample),
         plants: prev.plants.filter((p) => !p.isSample),
         books: prev.books.filter((b) => !b.isSample),
         money: prev.money.filter((m) => !m.isSample),
@@ -595,6 +653,8 @@ export const PlannerApp: React.FC = () => {
           theme={theme}
           activeRoom={activeRoom}
           daysLeftLabel={daysLeftLabel}
+          birthdayInfo={birthdayInfo}
+          matchInfo={matchInfo}
           onEditNote={() => {
             setSettingsTab('notes');
             setSettingsOpen(true);
@@ -604,9 +664,12 @@ export const PlannerApp: React.FC = () => {
         {activeRoom === 'today' && (
           <TodayRoom
             state={state}
+            birthdayInfo={birthdayInfo}
+            matchInfo={matchInfo}
             updateSection={updateSection}
             onCapture={handleQuickCapture}
             onOpenRoom={(r) => setActiveRoom(r)}
+            onReplayPetals={triggerPetals}
             toast={toast}
           />
         )}
@@ -626,7 +689,13 @@ export const PlannerApp: React.FC = () => {
           <MoneyRoom state={state} updateSection={updateSection} toast={toast} />
         )}
         {activeRoom === 'journal' && (
-          <JournalRoom state={state} updateSection={updateSection} toast={toast} />
+          <JournalRoom
+            state={state}
+            birthdayInfo={birthdayInfo}
+            matchInfo={matchInfo}
+            updateSection={updateSection}
+            toast={toast}
+          />
         )}
       </main>
 
@@ -658,6 +727,8 @@ export const PlannerApp: React.FC = () => {
         onFreshStart={handleFreshStart}
         toast={toast}
       />
+
+      <BirthdayPetalShower key={petalBurstKey} active={showPetals} />
 
       {toastMsg && (
         <div className="toast" role="status" aria-live="polite">

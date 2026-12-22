@@ -34,6 +34,7 @@ export type SectionKey =
   | 'focus'
   | 'vision'
   | 'loveNotes'
+  | 'birthday'
   | 'activityLog';
 
 export interface ProfileSettings {
@@ -158,6 +159,7 @@ export interface SpecialDateItem {
   pinned?: boolean;
   candleLit?: boolean;
   isSample?: boolean;
+  isPermanent?: boolean;
 }
 
 export interface PlantItem {
@@ -277,6 +279,14 @@ export interface LoveNotesState {
   letters: OpenWhenLetter[];
 }
 
+export interface BirthdayState {
+  wish: string;
+  wishYear: number | null;
+  candleBlownYear: number | null;
+  letterText: string;
+  thirtyThings: string[];
+}
+
 export interface PlannerState {
   schemaVersion: number;
   profile: ProfileSettings;
@@ -301,6 +311,7 @@ export interface PlannerState {
   focus: FocusSession[];
   vision: VisionState;
   loveNotes: LoveNotesState;
+  birthday?: BirthdayState;
   activityLog: Record<string, number>;
 }
 

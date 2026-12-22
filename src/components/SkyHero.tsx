@@ -8,6 +8,8 @@ import {
   todayISO,
 } from '@/lib/timeOfDay';
 import { getDailyMorningNote } from '@/data/morning-notes';
+import { DEFAULT_BIRTHDAY_COASTER_NOTE, type BirthdayInfo } from '@/data/birthday';
+import { DEFAULT_ANNIVERSARY_COASTER_NOTE, type MatchInfo } from '@/data/special-dates';
 import type { CupSceneController } from '@/three/coffeeCup';
 
 interface SkyHeroProps {
@@ -19,6 +21,8 @@ interface SkyHeroProps {
   theme: 'light' | 'dark';
   activeRoom: string;
   daysLeftLabel: string;
+  birthdayInfo: BirthdayInfo;
+  matchInfo: MatchInfo;
   onEditNote: () => void;
 }
 
@@ -55,6 +59,8 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
   theme,
   activeRoom,
   daysLeftLabel,
+  birthdayInfo,
+  matchInfo,
   onEditNote,
 }) => {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -63,6 +69,9 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
 
   const today = now || new Date();
   const note = getDailyMorningNote(today, customMorningNotes);
+  const isBday = birthdayInfo.isBirthday;
+  const isAnniv = !isBday && matchInfo.isAnniversary;
+  const isCelebration = isBday || isAnniv;
   const [g0, g1, g2] = SKY_GRADIENTS[sky];
   const isDarkSky = sky === 'night' || sky === 'sunset';
 
@@ -102,6 +111,7 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
           if (ctrl) {
             controllerRef.current = ctrl;
             ctrl.setRoomMood(activeRoom);
+            ctrl.setBirthday(isCelebration);
             setLive3d(true);
           }
         })
@@ -142,6 +152,10 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
   useEffect(() => {
     controllerRef.current?.setRoomMood(activeRoom);
   }, [activeRoom]);
+
+  useEffect(() => {
+    controllerRef.current?.setBirthday(isCelebration);
+  }, [isCelebration]);
 
   const signText =
     partnerSignoff && partnerSignoff !== 'To be confirmed'
@@ -229,6 +243,29 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
           />
         </g>
 
+        {/* Birthday bunting & glowing warm lanterns on August 19 or Nov 22 */}
+        {isCelebration && (
+          <g aria-hidden="true">
+            <path d="M-10 38 Q300 92 620 42 T1210 36" fill="none" stroke="rgba(232,185,106,0.72)" strokeWidth="1.8" />
+            {[60, 145, 235, 330, 425, 520, 665, 760, 860, 955, 1055].map((bx, idx) => (
+              <polygon
+                key={bx}
+                points={`${bx},${52 + Math.sin(idx) * 10} ${bx + 22},${50 + Math.sin(idx) * 10} ${bx + 11},${76 + Math.sin(idx) * 10}`}
+                fill={idx % 3 === 0 ? '#e4809a' : idx % 3 === 1 ? '#f3c778' : '#fff3e2'}
+                opacity="0.88"
+              />
+            ))}
+            <g transform="translate(830, 108)">
+              <circle cx="0" cy="0" r="18" fill="#ffd27d" opacity="0.28" />
+              <rect x="-8" y="-10" width="16" height="20" rx="6" fill="#ffdf9e" />
+            </g>
+            <g transform="translate(1070, 128)">
+              <circle cx="0" cy="0" r="15" fill="#f5a2ba" opacity="0.28" />
+              <rect x="-7" y="-9" width="14" height="18" rx="5" fill="#ffd0df" />
+            </g>
+          </g>
+        )}
+
         {/* Back rolling hill */}
         <path
           d="M0 245 Q280 185 590 232 T1200 218 L1200 340 L0 340 Z"
@@ -270,16 +307,38 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
             <Sparkles size={14} />
             <span>{formatPrettyDate(todayISO(today))}</span>
             <span>·</span>
-            <span>{daysLeftLabel}</span>
+            <span>
+              {isBday
+                ? `Happy ${birthdayInfo.ordinalAge} · Aug 19`
+                : isAnniv
+                  ? `Happy ${matchInfo.ordinalYears} · Nov 22`
+                  : daysLeftLabel}
+            </span>
           </div>
-          <h1 className="hero-greeting">{greetingForSky(sky, name)}</h1>
-          <p className="hero-sub">{sublineForSky(sky)}</p>
+          <h1 className="hero-greeting">
+            {isBday
+              ? `Happy ${birthdayInfo.ordinalAge} birthday, ${name.trim() || 'Sukriti'}`
+              : isAnniv
+                ? `Happy ${matchInfo.ordinalYears} anniversary, ${name.trim() || 'Sukriti'}`
+                : greetingForSky(sky, name)}
+          </h1>
+          <p className="hero-sub">
+            {isBday
+              ? 'Today is all golden light, warm cake, and soft wishes just for you.'
+              : isAnniv
+                ? `${matchInfo.daysSince} days since November 22, 2026, and still my favorite plot twist.`
+                : sublineForSky(sky)}
+          </p>
         </div>
 
         <div className="morning-coaster">
           <div className="coaster-label">
             <span>
-              Morning note for you · Day {note.index + 1} of {note.total}
+              {isBday
+                ? `Birthday note · ${birthdayInfo.ordinalAge} year`
+                : isAnniv
+                  ? `Anniversary note · Nov 22`
+                  : `Morning note for you · Day ${note.index + 1} of ${note.total}`}
             </span>
             <button
               type="button"
@@ -292,7 +351,9 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
               Edit
             </button>
           </div>
-          <p className="coaster-quote">&ldquo;{note.text}&rdquo;</p>
+          <p className="coaster-quote">
+            &ldquo;{isBday ? DEFAULT_BIRTHDAY_COASTER_NOTE : isAnniv ? DEFAULT_ANNIVERSARY_COASTER_NOTE : note.text}&rdquo;
+          </p>
           <div className="coaster-sign">{signText}</div>
         </div>
       </div>
