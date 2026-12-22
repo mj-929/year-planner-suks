@@ -590,6 +590,7 @@ export const PlannerApp: React.FC = () => {
           name={state.profile.name}
           partnerSignoff={state.profile.partnerSignoff}
           customMorningNotes={state.loveNotes.customMorningNotes}
+          now={clockTick}
           sky={sky}
           theme={theme}
           activeRoom={activeRoom}

@@ -14,6 +14,7 @@ interface SkyHeroProps {
   name: string;
   partnerSignoff: string;
   customMorningNotes: string[];
+  now?: Date;
   sky: ResolvedSky;
   theme: 'light' | 'dark';
   activeRoom: string;
@@ -49,6 +50,7 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
   name,
   partnerSignoff,
   customMorningNotes,
+  now,
   sky,
   theme,
   activeRoom,
@@ -59,7 +61,7 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
   const controllerRef = useRef<CupSceneController | null>(null);
   const [live3d, setLive3d] = useState(false);
 
-  const today = new Date();
+  const today = now || new Date();
   const note = getDailyMorningNote(today, customMorningNotes);
   const [g0, g1, g2] = SKY_GRADIENTS[sky];
   const isDarkSky = sky === 'night' || sky === 'sunset';
@@ -144,7 +146,7 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
   const signText =
     partnerSignoff && partnerSignoff !== 'To be confirmed'
       ? `From ${partnerSignoff}`
-      : 'Edit your sign-off in Settings';
+      : 'With love';
 
   return (
     <section className="sky-hero" data-phase={sky} aria-label="Daily greeting and sky">
@@ -276,7 +278,9 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
 
         <div className="morning-coaster">
           <div className="coaster-label">
-            <span>Morning note for you</span>
+            <span>
+              Morning note for you · Day {note.index + 1} of {note.total}
+            </span>
             <button
               type="button"
               className="btn-ghost btn-sm"
@@ -289,10 +293,7 @@ export const SkyHero: React.FC<SkyHeroProps> = ({
             </button>
           </div>
           <p className="coaster-quote">&ldquo;{note.text}&rdquo;</p>
-          <div className="coaster-sign">
-            {signText}
-            {!note.isCustom && ' · Starter note (personalize in Settings)'}
-          </div>
+          <div className="coaster-sign">{signText}</div>
         </div>
       </div>
 

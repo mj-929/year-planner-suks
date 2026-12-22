@@ -251,7 +251,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
         {tab === 'notes' && (
           <div className="stack" style={{ gap: 14 }}>
             <p className="small muted" style={{ margin: 0 }}>
-              Write one morning note per line below. The planner rotates through them gently each day and syncs them across her devices.
+              Leave this blank to use all <strong>365 built-in daily love notes</strong> (a fresh one every morning by her local date). Or write your own lines below (one per line) to rotate through yours instead.
             </p>
             <textarea
               className="textarea"
